@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block title %}Apply for Leave{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Apply for Leave</h4>
+            </div>
+
+            <div class="card-body p-4">
+
+                <p class="text-muted">
+                    Complete the following form to submit your leave application.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('leave.apply_leave') }}">
+
+                    <div class="mb-3">
+
+                        <label for="leave_type" class="form-label">
+                            Leave Type
+                        </label>
+
+                        <select class="form-select"
+                                id="leave_type"
+                                name="leave_type"
+                                required>
+
+                            <option value="">Select Leave Type</option>
+
+                            {% for leave_type in leave_types %}
+
+                                <option value="{{ leave_type }}">
+                                    {{ leave_type }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="from_date" class="form-label">
+                                From Date
+                            </label>
+
+                            <input type="date"
+                                   class="form-control"
+                                   id="from_date"
+                                   name="from_date"
+                                   min="{{ today or '' }}"
+                                   required>
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="to_date" class="form-label">
+                                To Date
+                            </label>
+
+                            <input type="date"
+                                   class="form-control"
+                                   id="to_date"
+                                   name="to_date"
+                                   min="{{ today or '' }}"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label for="reason" class="form-label">
+                            Reason for Leave
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="reason"
+                                  name="reason"
+                                  rows="5"
+                                  minlength="5"
+                                  maxlength="2000"
+                                  placeholder="Enter your reason for requesting leave..."
+                                  required></textarea>
+
+                    </div>
+
+
+                    <div class="alert alert-info">
+                        <strong>Note:</strong>
+                        Your leave application will be submitted for approval.
+                    </div>
+
+
+                    <div class="d-flex justify-content-between">
+
+                        <a href="{{ url_for('auth.dashboard') }}"
+                           class="btn btn-secondary">
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Submit Application
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

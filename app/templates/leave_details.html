@@ -1,0 +1,245 @@
+
+{% extends "base.html" %}
+
+{% block title %}Leave Application Details{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-9">
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-primary text-white">
+
+                <h4 class="mb-0">
+                    Leave Application Details
+                </h4>
+
+            </div>
+
+
+            <div class="card-body p-4">
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <strong>Application ID</strong>
+
+                        <p>{{ application.id }}</p>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <strong>Student Name</strong>
+
+                        <p>
+                            {{ student.name if student else 'Not Available' }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <strong>Roll Number</strong>
+
+                        <p>
+                            {{ student.roll_number if student else 'Not Available' }}
+                        </p>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <strong>Leave Type</strong>
+
+                        <p>{{ application.leave_type }}</p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <strong>From Date</strong>
+
+                        <p>
+                            {{ application.from_date.strftime('%d-%m-%Y') }}
+                        </p>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <strong>To Date</strong>
+
+                        <p>
+                            {{ application.to_date.strftime('%d-%m-%Y') }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    <strong>Reason for Leave</strong>
+
+                    <div class="border rounded p-3 bg-light mt-2">
+                        {{ application.reason }}
+                    </div>
+
+                </div>
+
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <strong>Application Status</strong>
+
+                        <p>
+
+                            {% if application.status == 'Approved' %}
+
+                                <span class="badge bg-success">
+                                    Approved
+                                </span>
+
+                            {% elif application.status == 'Rejected' %}
+
+                                <span class="badge bg-danger">
+                                    Rejected
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-warning text-dark">
+                                    {{ application.status }}
+                                </span>
+
+                            {% endif %}
+
+                        </p>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <strong>Current Approver</strong>
+
+                        <p>
+                            {{ application.current_approver_role or 'None' }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="mb-4">
+
+                    <strong>Comments</strong>
+
+                    <div class="border rounded p-3 bg-light mt-2">
+
+                        {{ application.comments or 'No comments available.' }}
+
+                    </div>
+
+                </div>
+
+
+                {% if session.get('user_role') in ['Faculty', 'HoD', 'Dean', 'Admin'] and application.status == 'Submitted' and (session.get('user_role') == 'Admin' or session.get('user_role') == application.current_approver_role) %}
+
+                    <hr>
+
+                    <h5 class="mb-3">
+                        Process Leave Application
+                    </h5>
+
+
+                    <form method="POST"
+                          action="{{ url_for('leave.approve_leave', application_id=application.id) }}"
+                          class="mb-3">
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Approval Comments
+                            </label>
+
+                            <textarea name="comments"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="2000"
+                                      placeholder="Enter approval comments (optional)"></textarea>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Approve / Forward
+                        </button>
+
+                    </form>
+
+
+                    <form method="POST"
+                          action="{{ url_for('leave.reject_leave', application_id=application.id) }}">
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Rejection Reason
+                            </label>
+
+                            <textarea name="comments"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="2000"
+                                      placeholder="Enter the reason for rejection"
+                                      required></textarea>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-danger"
+                                onclick="return confirm('Are you sure you want to reject this application?');">
+                            Reject Application
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+
+                <hr>
+
+                <a href="{{ url_for('auth.dashboard') }}"
+                   class="btn btn-secondary">
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

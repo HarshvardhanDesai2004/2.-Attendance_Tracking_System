@@ -1,0 +1,136 @@
+
+{% extends "base.html" %}
+
+{% block title %}Leave Applications{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2>Leave Applications</h2>
+        <p class="text-muted mb-0">
+            View and manage leave application records.
+        </p>
+    </div>
+
+    {% if session.get('user_role') == 'Student' %}
+
+        <a href="{{ url_for('leave.apply_leave') }}"
+           class="btn btn-primary">
+            + Apply for Leave
+        </a>
+
+    {% endif %}
+
+</div>
+
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        {% if applications %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-primary">
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Leave Type</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Status</th>
+                            <th>Current Approver</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for application in applications %}
+
+                            <tr>
+
+                                <td>{{ application.id }}</td>
+
+                                <td>{{ application.leave_type }}</td>
+
+                                <td>
+                                    {{ application.from_date.strftime('%d-%m-%Y') }}
+                                </td>
+
+                                <td>
+                                    {{ application.to_date.strftime('%d-%m-%Y') }}
+                                </td>
+
+                                <td>
+
+                                    {% if application.status == 'Approved' %}
+
+                                        <span class="badge bg-success">
+                                            Approved
+                                        </span>
+
+                                    {% elif application.status == 'Rejected' %}
+
+                                        <span class="badge bg-danger">
+                                            Rejected
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-warning text-dark">
+                                            {{ application.status }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ application.current_approver_role or 'Completed' }}
+                                </td>
+
+                                <td>
+
+                                    <a href="{{ url_for('leave.view_leave', application_id=application.id) }}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        View
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="text-center py-5">
+
+                <h5>No Leave Applications Found</h5>
+
+                <p class="text-muted">
+                    There are currently no leave applications to display.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
