@@ -37,6 +37,8 @@ def create_app(config_class=Config):
     from app.qr_attendance import qr_bp
     from app.leave import leave_bp
     from app.notifications import notifications_bp
+    from app.reports import reports_bp
+    from app.regularization import regularization_bp
 
     # Register blueprints
     app.register_blueprint(auth_bp)
@@ -44,6 +46,14 @@ def create_app(config_class=Config):
     app.register_blueprint(qr_bp)
     app.register_blueprint(leave_bp)
     app.register_blueprint(notifications_bp)
+    app.register_blueprint(reports_bp)
+    app.register_blueprint(regularization_bp)
+
+    from app.csrf import csrf_token
+
+    @app.context_processor
+    def inject_csrf_token():
+        return {"csrf_token": csrf_token}
 
     # Create database tables
     with app.app_context():

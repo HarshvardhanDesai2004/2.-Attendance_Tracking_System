@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Correction Request Details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-9">
+    <div class="card">
+        <div class="card-header"><h2 class="h4 mb-0">Attendance Correction Request #{{ item.id }}</h2></div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-4">Student</dt><dd class="col-sm-8">{{ student.name }} ({{ student.roll_number }})</dd>
+                <dt class="col-sm-4">Course</dt><dd class="col-sm-8">{{ course.course_code }} - {{ course.course_name }}</dd>
+                <dt class="col-sm-4">Lecture</dt><dd class="col-sm-8">{{ lecture.lecture_date }} {{ lecture.start_time }}-{{ lecture.end_time }}</dd>
+                <dt class="col-sm-4">Previous status</dt><dd class="col-sm-8">{{ item.original_status or "Not recorded" }}</dd>
+                <dt class="col-sm-4">Requested status</dt><dd class="col-sm-8">{{ item.requested_status }}</dd>
+                <dt class="col-sm-4">Request status</dt><dd class="col-sm-8">{{ item.status }}</dd>
+                <dt class="col-sm-4">Reason</dt><dd class="col-sm-8">{{ item.reason }}</dd>
+                <dt class="col-sm-4">Reviewer comments</dt><dd class="col-sm-8">{{ item.reviewer_comments or "No comments." }}</dd>
+            </dl>
+
+            {% if can_review and item.status == "Submitted" %}
+            <hr>
+            <form method="POST" action="{{ url_for('regularization.approve_request', request_id=item.id) }}" class="mb-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="approve_comments" class="form-label">Approval comments (optional)</label>
+                <textarea id="approve_comments" name="comments" class="form-control mb-2" maxlength="2000" rows="2"></textarea>
+                <button type="submit" class="btn btn-success">Approve correction</button>
+            </form>
+            <form method="POST" action="{{ url_for('regularization.reject_request', request_id=item.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="reject_comments" class="form-label">Rejection reason</label>
+                <textarea id="reject_comments" name="comments" class="form-control mb-2" maxlength="2000" rows="2" required></textarea>
+                <button type="submit" class="btn btn-danger">Reject correction</button>
+            </form>
+            {% endif %}
+            <a class="btn btn-outline-secondary mt-3" href="{{ url_for('auth.dashboard') }}">Dashboard</a>
+        </div>
+    </div>
+</div></div>
+{% endblock %}

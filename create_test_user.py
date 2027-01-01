@@ -14,6 +14,7 @@ def main():
                 password_hash=generate_password_hash("Admin@123"),
                 role="Admin",
                 is_active=True,
+                approval_status="Approved",
             )
             db.session.add(user)
             db.session.commit()

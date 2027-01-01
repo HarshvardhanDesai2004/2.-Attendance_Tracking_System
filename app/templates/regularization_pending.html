@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Correction Requests{% endblock %}
+
+{% block content %}
+<h2 class="page-title">Pending Correction Requests</h2>
+<div class="card"><div class="card-body">
+    {% if requests %}
+    <div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Student</th><th>Course</th><th>Lecture date</th><th>Requested</th><th>Submitted</th><th></th></tr></thead>
+        <tbody>{% for item, student, lecture, course in requests %}
+            <tr>
+                <td>{{ student.name }} ({{ student.roll_number }})</td>
+                <td>{{ course.course_code }}</td><td>{{ lecture.lecture_date }}</td>
+                <td>{{ item.requested_status }}</td>
+                <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') if item.created_at else '-' }}</td>
+                <td><a class="btn btn-sm btn-primary" href="{{ url_for('regularization.view_request', request_id=item.id) }}">Review</a></td>
+            </tr>
+        {% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    <p class="text-muted mb-0">There are no pending requests for your authorized courses.</p>
+    {% endif %}
+    {% if pagination.pages > 1 %}
+    <nav aria-label="Pending request pages"><ul class="pagination mb-0">
+        {% if pagination.has_prev %}<li class="page-item"><a class="page-link" href="{{ url_for('regularization.pending_requests', page=pagination.prev_num) }}">Previous</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ pagination.page }} / {{ pagination.pages }}</span></li>
+        {% if pagination.has_next %}<li class="page-item"><a class="page-link" href="{{ url_for('regularization.pending_requests', page=pagination.next_num) }}">Next</a></li>{% endif %}
+    </ul></nav>
+    {% endif %}
+</div></div>
+{% endblock %}

@@ -69,6 +69,27 @@
                             </a>
                         </li>
 
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{{ url_for('reports.student_report') }}">
+                                My Attendance Report
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{{ url_for('regularization.request_attendance_correction') }}">
+                                Request Correction
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{{ url_for('regularization.my_requests') }}">
+                                My Correction Requests
+                            </a>
+                        </li>
+
                     {% endif %}
 
                     {% if session.get('user_role') in ['Faculty', 'HoD', 'Dean', 'Admin'] %}
@@ -89,7 +110,32 @@
 
                     {% endif %}
 
+                    {% if session.get('user_role') in ['Faculty', 'Admin'] %}
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{{ url_for('reports.dashboard') }}">
+                                Attendance Reports
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{{ url_for('regularization.pending_requests') }}">
+                                Correction Requests
+                            </a>
+                        </li>
+
+                    {% endif %}
+
                     {% if session.get('user_role') == 'Admin' %}
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               href="{{ url_for('auth.registration_requests') }}">
+                                Registration Requests
+                            </a>
+                        </li>
 
                         <li class="nav-item">
                             <a class="nav-link"
@@ -101,10 +147,15 @@
                     {% endif %}
 
                     <li class="nav-item">
-                        <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
-                            <button type="submit" class="nav-link border-0 bg-transparent">
+                        <form method="POST"
+                              action="{{ url_for('auth.logout') }}"
+                              class="d-inline">
+
+                            <button type="submit"
+                                    class="nav-link border-0 bg-transparent">
                                 Logout
                             </button>
+
                         </form>
                     </li>
 
@@ -117,13 +168,19 @@
                         </a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{{ url_for('auth.register') }}">
+                            Register
+                        </a>
+                    </li>
+
                 {% endif %}
 
             </ul>
         </div>
     </div>
 </nav>
-
 
 <main class="container py-4">
 
@@ -149,18 +206,15 @@
         {% endif %}
     {% endwith %}
 
-
     {% block content %}{% endblock %}
 
 </main>
-
 
 <footer class="text-center text-muted py-3 mt-4">
     <small>
         Attendance Tracking System &copy; 2026
     </small>
 </footer>
-
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
 </script>

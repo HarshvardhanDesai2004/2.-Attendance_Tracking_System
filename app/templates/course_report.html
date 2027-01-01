@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Course Attendance Report{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2 class="page-title mb-1">{{ report.course.course_code }} Attendance</h2>
+        <p class="text-muted">{{ report.course.course_name }} | {{ start_date }} to {{ end_date }}</p>
+    </div>
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('reports.dashboard', start_date=start_date, end_date=end_date) }}">All courses</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card card-body"><span class="muted">Eligible sessions</span><strong>{{ report.eligible_sessions }}</strong></div></div>
+    <div class="col-md-3"><div class="card card-body"><span class="muted">Present or late</span><strong>{{ report.attended }}</strong></div></div>
+    <div class="col-md-3"><div class="card card-body"><span class="muted">Absent</span><strong>{{ report.Absent }}</strong></div></div>
+    <div class="col-md-3"><div class="card card-body"><span class="muted">Attendance rate</span><strong>{{ report.attendance_rate }}%</strong></div></div>
+</div>
+
+<div class="card"><div class="card-body">
+    {% if students %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr>
+                <th>Roll number</th><th>Student</th><th>Eligible sessions</th>
+                <th>Present</th><th>Late</th><th>Absent</th><th>Unmarked</th><th>Rate</th>
+            </tr></thead>
+            <tbody>
+            {% for row in students %}
+                <tr>
+                    <td>{{ row.student.roll_number }}</td>
+                    <td>{{ row.student.name }}</td>
+                    <td>{{ row.eligible_sessions }}</td>
+                    <td>{{ row.Present }}</td><td>{{ row.Late }}</td>
+                    <td>{{ row.Absent }}</td><td>{{ row.Unmarked }}</td>
+                    <td>
+                        <span class="{% if row.attendance_rate < 75 %}text-danger fw-bold{% endif %}">
+                            {{ row.attendance_rate }}%
+                        </span>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="mb-0 text-muted">No enrolled students have eligible sessions in this period.</p>
+    {% endif %}
+
+    {% if page_count > 1 %}
+    <nav aria-label="Student report pages">
+        <ul class="pagination mb-0">
+            {% if page > 1 %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('reports.course_report', course_id=report.course.id, page=page-1, start_date=start_date, end_date=end_date) }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">{{ page }} / {{ page_count }}</span></li>
+            {% if page < page_count %}
+            <li class="page-item"><a class="page-link" href="{{ url_for('reports.course_report', course_id=report.course.id, page=page+1, start_date=start_date, end_date=end_date) }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div></div>
+<p class="small text-muted mt-3">Present and Late count as attended. The red rate indicates below 75%.</p>
+{% endblock %}

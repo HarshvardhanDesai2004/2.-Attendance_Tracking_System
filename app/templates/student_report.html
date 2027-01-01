@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}My Attendance Report{% endblock %}
+
+{% block content %}
+<h2 class="page-title">My Attendance Report</h2>
+
+<form method="GET" class="card card-body mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="start_date" class="form-label">Start date</label>
+            <input id="start_date" name="start_date" type="date"
+                   class="form-control" value="{{ start_date }}" required>
+        </div>
+        <div class="col-md-5">
+            <label for="end_date" class="form-label">End date</label>
+            <input id="end_date" name="end_date" type="date"
+                   class="form-control" value="{{ end_date }}" required>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Apply</button>
+        </div>
+    </div>
+</form>
+
+<div class="card mb-4"><div class="card-body">
+    <h5>Course summary</h5>
+    {% if reports %}
+    <div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Course</th><th>Eligible sessions</th><th>Present</th><th>Late</th><th>Absent</th><th>Unmarked</th><th>Rate</th></tr></thead>
+        <tbody>{% for report in reports %}
+            <tr>
+                <td>{{ report.course.course_code }} - {{ report.course.course_name }}</td>
+                <td>{{ report.eligible_sessions }}</td><td>{{ report.Present }}</td>
+                <td>{{ report.Late }}</td><td>{{ report.Absent }}</td>
+                <td>{{ report.Unmarked }}</td><td>{{ report.attendance_rate }}%</td>
+            </tr>
+        {% endfor %}</tbody>
+    </table></div>
+    {% else %}
+        <p class="mb-0 text-muted">No enrolled courses are available for this period.</p>
+    {% endif %}
+</div></div>
+
+<div class="card"><div class="card-body">
+    <h5>Lecture details</h5>
+    {% if lectures %}
+    <div class="table-responsive"><table class="table table-hover">
+        <thead><tr><th>Date</th><th>Course</th><th>Time</th><th>Status</th><th>Recorded by</th><th></th></tr></thead>
+        <tbody>{% for row in lectures %}
+            <tr>
+                <td>{{ row.lecture.lecture_date }}</td>
+                <td>{{ row.course.course_code }}</td>
+                <td>{{ row.lecture.start_time }} - {{ row.lecture.end_time }}</td>
+                <td>{{ row.status }}</td>
+                <td>{{ row.method or "-" }}</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-warning"
+                       href="{{ url_for('regularization.request_attendance_correction', lecture_id=row.lecture.id) }}">Request correction</a>
+                </td>
+            </tr>
+        {% endfor %}</tbody>
+    </table></div>
+    {% else %}
+        <p class="mb-0 text-muted">No scheduled lectures match this period.</p>
+    {% endif %}
+    {% if page_count > 1 %}
+    <nav aria-label="Lecture report pages"><ul class="pagination mb-0">
+        {% if page > 1 %}<li class="page-item"><a class="page-link" href="{{ url_for('reports.student_report', page=page-1, start_date=start_date, end_date=end_date) }}">Previous</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ page }} / {{ page_count }}</span></li>
+        {% if page < page_count %}<li class="page-item"><a class="page-link" href="{{ url_for('reports.student_report', page=page+1, start_date=start_date, end_date=end_date) }}">Next</a></li>{% endif %}
+    </ul></nav>
+    {% endif %}
+</div></div>
+{% endblock %}

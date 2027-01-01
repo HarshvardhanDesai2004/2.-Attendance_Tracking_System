@@ -14,6 +14,7 @@ def main():
                 password_hash=generate_password_hash("Student@123"),
                 role="Student",
                 is_active=True,
+                approval_status="Approved",
             )
             db.session.add(user)
             db.session.flush()

@@ -31,16 +31,20 @@ def seed(app):
     with app.app_context():
         admin = User(name="Admin User", email="admin@test.com",
                      password_hash=generate_password_hash("AdminPass123!"),
-                     role="Admin", is_active=True)
+                     role="Admin", is_active=True,
+                     approval_status="Approved")
         faculty = User(name="Faculty User", email="faculty@test.com",
                        password_hash=generate_password_hash("FacultyPass123!"),
-                       role="Faculty", is_active=True)
+                       role="Faculty", is_active=True,
+                       approval_status="Approved")
         student_user = User(name="Student User", email="student@test.com",
                             password_hash=generate_password_hash("StudentPass123!"),
-                            role="Student", is_active=True)
+                            role="Student", is_active=True,
+                            approval_status="Approved")
         hod = User(name="HoD User", email="hod@test.com",
                    password_hash=generate_password_hash("HodPass123!"),
-                   role="HoD", is_active=True)
+                   role="HoD", is_active=True,
+                   approval_status="Approved")
         db.session.add_all([admin, faculty, student_user, hod])
         db.session.flush()
 
@@ -72,3 +76,10 @@ def login_as(client, app, user_id, role, name="Test User"):
         session["user_id"] = user_id
         session["user_role"] = role
         session["user_name"] = name
+
+
+def csrf_token_from_page(client, path):
+    response = client.get(path)
+    assert response.status_code == 200
+    with client.session_transaction() as session:
+        return session["_csrf_token"]

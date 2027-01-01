@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Request Attendance Correction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header"><h2 class="h4 mb-0">Request Attendance Correction</h2></div>
+            <div class="card-body">
+                <p class="text-muted">Select a completed lecture and explain the correction. Requests are reviewed by the course faculty or an Admin.</p>
+                {% if eligible_lectures %}
+                <form method="POST" action="{{ url_for('regularization.request_attendance_correction') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="lecture_id" class="form-label">Lecture</label>
+                        <select id="lecture_id" name="lecture_id" class="form-select" required>
+                            <option value="">Select a lecture</option>
+                            {% for lecture, course in eligible_lectures %}
+                            <option value="{{ lecture.id }}"
+                                {% if selected_lecture_id == lecture.id %}selected{% endif %}>
+                                {{ course.course_code }} | {{ lecture.lecture_date }} |
+                                {{ lecture.start_time }}-{{ lecture.end_time }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="requested_status" class="form-label">Correct attendance status</label>
+                        <select id="requested_status" name="requested_status" class="form-select" required>
+                            <option value="">Select status</option>
+                            {% for status in statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason</label>
+                        <textarea id="reason" name="reason" class="form-control" minlength="5" maxlength="2000" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit request</button>
+                    <a href="{{ url_for('regularization.my_requests') }}" class="btn btn-outline-secondary">My requests</a>
+                </form>
+                {% else %}
+                <div class="alert alert-info mb-0">There are no completed lectures eligible for a correction request.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

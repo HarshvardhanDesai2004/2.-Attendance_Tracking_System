@@ -24,7 +24,13 @@ class User(db.Model):
 
     is_active = db.Column(
         db.Boolean,
-        default=True,
+        default=False,
+        nullable=False
+    )
+
+    approval_status = db.Column(
+        db.String(20),
+        default="Pending",
         nullable=False
     )
 
@@ -181,7 +187,69 @@ class Attendance(db.Model):
     )
 
 # --------------------------------------------------
-# 7. LEAVE APPLICATION MODEL
+# 7. ATTENDANCE REGULARIZATION REQUEST MODEL
+# --------------------------------------------------
+
+class AttendanceRegularizationRequest(db.Model):
+    __tablename__ = "attendance_regularization_requests"
+
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey("students.id"),
+        nullable=False
+    )
+    lecture_id = db.Column(
+        db.Integer,
+        db.ForeignKey("lectures.id"),
+        nullable=False
+    )
+    original_status = db.Column(db.String(30))
+    requested_status = db.Column(db.String(30), nullable=False)
+    reason = db.Column(db.Text, nullable=False)
+    status = db.Column(
+        db.String(30),
+        nullable=False,
+        default="Submitted"
+    )
+    reviewed_by = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id")
+    )
+    reviewer_comments = db.Column(db.Text)
+    created_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+    reviewed_at = db.Column(db.DateTime)
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "requested_status IN ('Present', 'Absent', 'Late')",
+            name="ck_regularization_requested_status"
+        ),
+        db.CheckConstraint(
+            "status IN ('Submitted', 'Approved', 'Rejected', 'Conflict')",
+            name="ck_regularization_status"
+        ),
+        db.Index(
+            "uq_regularization_open_student_lecture",
+            "student_id",
+            "lecture_id",
+            unique=True,
+            sqlite_where=db.text("status = 'Submitted'"),
+            postgresql_where=db.text("status = 'Submitted'")
+        ),
+        db.Index(
+            "ix_regularization_status_lecture",
+            "status",
+            "lecture_id"
+        ),
+    )
+
+# --------------------------------------------------
+# 8. LEAVE APPLICATION MODEL
 # --------------------------------------------------
 
 class LeaveApplication(db.Model):
@@ -215,7 +283,7 @@ class LeaveApplication(db.Model):
     )
 
 # --------------------------------------------------
-# 8. NOTIFICATION MODEL
+# 9. NOTIFICATION MODEL
 # --------------------------------------------------
 
 class Notification(db.Model):
@@ -243,7 +311,7 @@ class Notification(db.Model):
     )
 
 # --------------------------------------------------
-# 9. AUDIT LOG MODEL
+# 10. AUDIT LOG MODEL
 # --------------------------------------------------
 
 class AuditLog(db.Model):
@@ -267,7 +335,7 @@ class AuditLog(db.Model):
     )
 
 # --------------------------------------------------
-# 10. QR ATTENDANCE SESSION MODEL
+# 11. QR ATTENDANCE SESSION MODEL
 # --------------------------------------------------
 
 class QRAttendanceSession(db.Model):
